@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>X game</title>
+  <style>
+    body {
+      background-color: #f7f7f7;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #game-container {
+      width: 400px;
+      height: 200px;
+      border-bottom: 2px solid #333;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+      background-color: #fff;
+    }
+
+    #character {
+      width: 30px;
+      height: 30px;
+      background-color: #555;
+      position: absolute;
+      bottom: 0;
+      left: 50px;
+    }
+
+    .jump-animation {
+      animation: jump 0.6s linear;
+    }
+
+    @keyframes jump {
+      0% { bottom: 0; }
+      50% { bottom: 100px; }
+      100% { bottom: 0; }
+    }
+    
+    #obstacle {
+      width: 40px;
+      height: 40px;
+      background-color: red;
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      animation: obstacle-move 2s linear infinite;
+    }
+
+    /* CSS for different shapes using clip-path */
+    .triangle {
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    .circle {
+      clip-path: circle(50%);
+    }
+
+    @keyframes obstacle-move {
+      0% { right: -40px; }
+      100% { right: 400px; }
+    }
+
+    #score-container {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        margin-top: 10px;
+        font-size: 24px;
+        font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>X GAME</h1>
+  <h5>by EDITX</h5>
+
+  <div id="score-container">
+    <div>Score: <span id="score">0</span></div>
+    <div>High Score: <span id="high-score">0</span></div>
+  </div>
+
+  <div id="game-container" onclick="jump()">
+    <div id="character"></div>
+    <div id="obstacle"></div>
+  </div>
+
+  <script>
+    const character = document.getElementById("character");
+    const obstacle = document.getElementById("obstacle");
+    const scoreDisplay = document.getElementById("score");
+    const highScoreDisplay = document.getElementById("high-score");
+    const shapes = ['rectangle', 'triangle', 'circle'];
+
+    let score = 0;
+    let isGameOver = false;
+
+    // --- High Score Functions ---
+    function getHighScore() {
+        return localStorage.getItem('highScore') || 0;
+    }
+
+    function setHighScore(newScore) {
+        localStorage.setItem('highScore', newScore);
+    }
+    // ----------------------------
+    
+    // Set initial high score display
+    highScoreDisplay.innerText = getHighScore();
+
+    function changeObstacleShape() {
+      obstacle.classList.remove('rectangle', 'triangle', 'circle');
+      const randomShape = shapes[Math.floor(Math.random() * shapes.length)];
+      if (randomShape !== 'rectangle') {
+        obstacle.classList.add(randomShape);
+      }
+    }
+    changeObstacleShape();
+
+    const scoreInterval = setInterval(function() {
+      if (!isGameOver) {
+        score++;
+        scoreDisplay.innerText = score;
+      }
+    }, 100);
+
+    function jump() {
+      if (!character.classList.contains("jump-animation") && !isGameOver) {
+        character.classList.add("jump-animation");
+      }
+      setTimeout(function(){
+        character.classList.remove("jump-animation");
+      }, 600);
+    }
+
+    document.addEventListener("keydown", jump);
+
+    const collisionInterval = setInterval(function() {
+      const characterBottom = parseInt(window.getComputedStyle(character).getPropertyValue("bottom"));
+      const obstacleLeft = parseInt(window.getComputedStyle(obstacle).getPropertyValue("right"));
+
+      if (obstacleLeft > 310 && obstacleLeft < 360 && characterBottom <= 40) {
+        isGameOver = true;
+        clearInterval(collisionInterval);
+        clearInterval(scoreInterval);
+
+        // Check for a new high score
+        if (score > getHighScore()) {
+            setHighScore(score);
+            alert("New High Score! Your score: " + score);
+        } else {
+            alert("Game Over! Your score: " + score + ". High Score: " + getHighScore());
+        }
+
+        location.reload();
+      }
+    }, 10);
+  </script>
+</body>
+</html>
